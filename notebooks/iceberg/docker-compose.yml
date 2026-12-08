@@ -1,0 +1,34 @@
+# Local Apache Iceberg REST catalog for iceberg-setup.ipynb.
+#
+# The notebook starts this stack and passes ICEBERG_WAREHOUSE, ICEBERG_CATALOG_DIR
+# and ICEBERG_REST_PORT. To run it by hand from the repository root:
+#
+#   ICEBERG_WAREHOUSE="$PWD/notebooks/iceberg/warehouse" \
+#   ICEBERG_CATALOG_DIR="$PWD/notebooks/iceberg/catalog" \
+#   docker compose -f notebooks/iceberg/docker-compose.yml up -d --wait
+#
+# The warehouse is bind-mounted at the same absolute path inside the container.
+# The REST catalog writes absolute file:// locations into table metadata, so the
+# server and the notebook process must see the same path.
+
+name: finance-notebook-iceberg
+
+services:
+  rest:
+    image: apache/iceberg-rest-fixture:1.10.1
+    container_name: finance-iceberg-rest
+    ports:
+      - "${ICEBERG_REST_PORT:-8181}:8181"
+    environment:
+      CATALOG_CATALOG_NAME: finance
+      CATALOG_WAREHOUSE: "file://${ICEBERG_WAREHOUSE:?ICEBERG_WAREHOUSE must be set to an absolute path}"
+      CATALOG_URI: "jdbc:sqlite:/var/lib/iceberg/catalog.db?journal_mode=WAL"
+      LOG_LEVEL: WARN
+    volumes:
+      - "${ICEBERG_WAREHOUSE:?ICEBERG_WAREHOUSE must be set to an absolute path}:${ICEBERG_WAREHOUSE:?ICEBERG_WAREHOUSE must be set to an absolute path}"
+      - "${ICEBERG_CATALOG_DIR:?ICEBERG_CATALOG_DIR must be set to an absolute path}:/var/lib/iceberg"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8181/v1/config || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

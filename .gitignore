@@ -13,5 +13,9 @@ anonymized/
 # Generated benchmark data (recreate with big-data-test.ipynb)
 bigdata/
 
+# Local Iceberg catalog metadata and warehouse (recreate with iceberg-setup.ipynb)
+notebooks/iceberg/catalog/
+notebooks/iceberg/warehouse/
+
 # macOS
 .DS_Store

@@ -1,7 +1,7 @@
 [project]
 name = "finance-notebook"
 version = "0.1.0"
-description = "Notebook experiments for anonymising bank exports and comparing pandas, Polars and PyArrow"
+description = "Notebook experiments for anonymising bank exports and comparing pandas, Polars, PyArrow and Iceberg"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -9,6 +9,7 @@ dependencies = [
     "pandas>=2.2",
     "polars>=1.0",
     "pyarrow>=15.0",
+    "pyiceberg[pyiceberg-core]>=0.12",
 ]
 
 [project.optional-dependencies]

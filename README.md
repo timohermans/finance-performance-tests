@@ -1,12 +1,13 @@
 # Finance Notebook
 
 Exploratory notebooks for a personal bank export (Dutch CSV format): making a
-privacy-safe anonymised copy, and comparing **pandas**, **Polars** and
-**PyArrow** on small and large versions of the data.
+privacy-safe anonymised copy, comparing **pandas**, **Polars** and **PyArrow**
+on small and large versions of the data, and loading it into **Apache Iceberg**.
 
 ## Requirements
 
 - Python 3.12 or newer (tested on 3.15)
+- Docker Desktop (or another Docker engine) with Compose v2 for the Iceberg notebook
 - About 2 GB of free disk space if you generate the large benchmark files
 
 ## Setup
@@ -52,9 +53,11 @@ python -m ipykernel install --user --name finance-notebook
 | `notebooks/files/polars-lazy-test.ipynb` | Lazy/streaming Polars version of the same pipeline. |
 | `notebooks/files/big-data-test.ipynb` | Generates 1,000,000-row files in `bigdata/` and benchmarks eager vs lazy Polars and PyArrow, including peak memory. |
 | `notebooks/files/anonymize-data.ipynb` | Streams every supported file and writes pseudonymised copies to `anonymized/`. Originals are never modified. |
+| `notebooks/iceberg/iceberg-setup.ipynb` | Starts a local Iceberg REST catalog in Docker, generates 1,000,000 typed transactions and appends them in ten snapshots, partitioned by month. |
 
-New test variants can go in `notebooks/iceberg/` (for example Iceberg table
-experiments) alongside the file-based tests in `notebooks/files/`.
+The Iceberg notebook uses `notebooks/iceberg/docker-compose.yml` to run the
+catalog and shows how to stop it again. New test variants can go in
+`notebooks/iceberg/` alongside the file-based tests in `notebooks/files/`.
 
 Suggested order:
 
@@ -62,6 +65,8 @@ Suggested order:
 2. `notebooks/files/anonymize-data.ipynb` to create the shareable copies in `anonymized/`.
 3. `notebooks/files/big-data-test.ipynb` for the large-file benchmarks (set `N_RECORDS` in its
    config cell first; the default takes a few minutes and a lot of disk).
+4. `notebooks/iceberg/iceberg-setup.ipynb` to start a local Iceberg REST catalog
+   and load the generated transactions into a partitioned table.
 
 `polars-test.ipynb` reads `transactions.parquet` from the repo root, which is not
 committed. Either copy it from `anonymized/transactions.parquet` or uncomment the
@@ -75,6 +80,8 @@ committed. Either copy it from `anonymized/transactions.parquet` or uncomment th
 | `all_transactions.csv` | Source export used by all notebooks. |
 | `anonymized/` | Output of `anonymize-data.ipynb` (git-ignored). |
 | `bigdata/` | Generated benchmark files, ~1.5 GB (git-ignored; recreate with `big-data-test.ipynb`). |
+| `notebooks/iceberg/warehouse/` | Iceberg table data, ~34 MB at 1,000,000 rows (git-ignored; recreate with `iceberg-setup.ipynb`). |
+| `notebooks/iceberg/catalog/` | SQLite catalog metadata for the local REST catalog (git-ignored). |
 | `.anon-salt` | Secret salt for pseudonymisation (git-ignored). Delete it to get a completely new pseudonym space. |
 
 Commit code and notebooks, not the generated data. The anonymised output is only
