@@ -1,0 +1,74 @@
+# Finance Notebook
+
+Exploratory notebooks for a personal bank export (Dutch CSV format): making a
+privacy-safe anonymised copy, and comparing **pandas**, **Polars** and
+**PyArrow** on small and large versions of the data.
+
+## Requirements
+
+- Python 3.12 or newer (tested on 3.15)
+- About 2 GB of free disk space if you generate the large benchmark files
+
+## Setup
+
+### With pip
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### With uv (optional)
+
+```bash
+uv sync --extra dev
+source .venv/bin/activate
+```
+
+## Running the notebooks
+
+```bash
+jupyter lab
+```
+
+Open the printed URL and make sure the kernel points at this environment
+(`.venv`). If no kernel shows up, register it once:
+
+```bash
+python -m ipykernel install --user --name finance-notebook
+```
+
+## Notebooks
+
+| Notebook | What it does |
+| --- | --- |
+| `pandas-test.ipynb` | Loads `all_transactions.csv` with pandas, cleans amounts and dates, sorts by amount. |
+| `polars-test.ipynb` | Eager Polars version; expects `transactions.parquet` in the repo root and writes `transactions.parquet` / `transactions.json`. |
+| `polars-lazy-test.ipynb` | Lazy/streaming Polars version of the same pipeline. |
+| `big-data-test.ipynb` | Generates 1,000,000-row files in `bigdata/` and benchmarks eager vs lazy Polars and PyArrow, including peak memory. |
+| `anonymize-data.ipynb` | Streams every supported file and writes pseudonymised copies to `anonymized/`. Originals are never modified. |
+
+Suggested order:
+
+1. `pandas-test.ipynb` / `polars-test.ipynb` for a first look at the data.
+2. `anonymize-data.ipynb` to create the shareable copies in `anonymized/`.
+3. `big-data-test.ipynb` for the large-file benchmarks (set `N_RECORDS` in its
+   config cell first; the default takes a few minutes and a lot of disk).
+
+`polars-test.ipynb` reads `transactions.parquet` from the repo root, which is not
+committed. Either copy it from `anonymized/transactions.parquet` or uncomment the
+`pl.read_csv(...)` line and comment out the parquet read. The same applies to
+`polars-lazy-test.ipynb`.
+
+## Data and generated files
+
+| Path | Description |
+| --- | --- |
+| `all_transactions.csv` | Source export used by all notebooks. |
+| `anonymized/` | Output of `anonymize-data.ipynb` (git-ignored). |
+| `bigdata/` | Generated benchmark files, ~1.5 GB (git-ignored; recreate with `big-data-test.ipynb`). |
+| `.anon-salt` | Secret salt for pseudonymisation (git-ignored). Delete it to get a completely new pseudonym space. |
+
+Commit code and notebooks, not the generated data. The anonymised output is only
+as safe as the redaction rules in the notebook — spot-check it before sharing.

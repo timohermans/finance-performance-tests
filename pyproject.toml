@@ -1,0 +1,23 @@
+[project]
+name = "finance-notebook"
+version = "0.1.0"
+description = "Notebook experiments for anonymising bank exports and comparing pandas, Polars and PyArrow"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "polars>=1.0",
+    "pyarrow>=15.0",
+]
+
+[project.optional-dependencies]
+# Notebook tooling; not needed to import the libraries.
+dev = [
+    "ipykernel>=6.25",
+    "jupyterlab>=4.0",
+]
+
+# uv treats this as an application (nothing to build or install).
+[tool.uv]
+package = false
