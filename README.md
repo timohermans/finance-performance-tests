@@ -54,9 +54,11 @@ python -m ipykernel install --user --name finance-notebook
 | `notebooks/files/big-data-test.ipynb` | Generates 1,000,000-row files in `bigdata/` and benchmarks eager vs lazy Polars and PyArrow, including peak memory. |
 | `notebooks/files/anonymize-data.ipynb` | Streams every supported file and writes pseudonymised copies to `anonymized/`. Originals are never modified. |
 | `notebooks/iceberg/iceberg-setup.ipynb` | Starts a local Iceberg REST catalog in Docker, generates 1,000,000 typed transactions and appends them in ten snapshots, partitioned by month. |
+| `notebooks/iceberg/iceberg-performance.ipynb` | Benchmarks batch generation, query strategies (Polars, Arrow, pandas, PyIceberg pushdown), write strategies (append batching, partitioning, compression), and the app's two-month query on each partition layout. |
 
-The Iceberg notebook uses `notebooks/iceberg/docker-compose.yml` to run the
-catalog and shows how to stop it again. New test variants can go in
+The Iceberg notebooks use `notebooks/iceberg/docker-compose.yml` to run the
+catalog and show how to stop it again. `iceberg-performance.ipynb` expects the
+table created by `iceberg-setup.ipynb`. New test variants can go in
 `notebooks/iceberg/` alongside the file-based tests in `notebooks/files/`.
 
 Suggested order:
@@ -67,6 +69,8 @@ Suggested order:
    config cell first; the default takes a few minutes and a lot of disk).
 4. `notebooks/iceberg/iceberg-setup.ipynb` to start a local Iceberg REST catalog
    and load the generated transactions into a partitioned table.
+5. `notebooks/iceberg/iceberg-performance.ipynb` to compare generation, query
+   and write strategies against that table.
 
 `polars-test.ipynb` reads `transactions.parquet` from the repo root, which is not
 committed. Either copy it from `anonymized/transactions.parquet` or uncomment the
