@@ -32,6 +32,10 @@ source .venv/bin/activate
 jupyter lab
 ```
 
+The notebooks live in `notebooks/files/`; the data and `pyproject.toml` stay at
+the repository root. Each notebook starts by switching to the repository root,
+so the relative data paths work from Jupyter's notebook directory.
+
 Open the printed URL and make sure the kernel points at this environment
 (`.venv`). If no kernel shows up, register it once:
 
@@ -43,17 +47,20 @@ python -m ipykernel install --user --name finance-notebook
 
 | Notebook | What it does |
 | --- | --- |
-| `pandas-test.ipynb` | Loads `all_transactions.csv` with pandas, cleans amounts and dates, sorts by amount. |
-| `polars-test.ipynb` | Eager Polars version; expects `transactions.parquet` in the repo root and writes `transactions.parquet` / `transactions.json`. |
-| `polars-lazy-test.ipynb` | Lazy/streaming Polars version of the same pipeline. |
-| `big-data-test.ipynb` | Generates 1,000,000-row files in `bigdata/` and benchmarks eager vs lazy Polars and PyArrow, including peak memory. |
-| `anonymize-data.ipynb` | Streams every supported file and writes pseudonymised copies to `anonymized/`. Originals are never modified. |
+| `notebooks/files/pandas-test.ipynb` | Loads `all_transactions.csv` with pandas, cleans amounts and dates, sorts by amount. |
+| `notebooks/files/polars-test.ipynb` | Eager Polars version; expects `transactions.parquet` in the repo root and writes `transactions.parquet` / `transactions.json`. |
+| `notebooks/files/polars-lazy-test.ipynb` | Lazy/streaming Polars version of the same pipeline. |
+| `notebooks/files/big-data-test.ipynb` | Generates 1,000,000-row files in `bigdata/` and benchmarks eager vs lazy Polars and PyArrow, including peak memory. |
+| `notebooks/files/anonymize-data.ipynb` | Streams every supported file and writes pseudonymised copies to `anonymized/`. Originals are never modified. |
+
+New test variants can go in `notebooks/iceberg/` (for example Iceberg table
+experiments) alongside the file-based tests in `notebooks/files/`.
 
 Suggested order:
 
-1. `pandas-test.ipynb` / `polars-test.ipynb` for a first look at the data.
-2. `anonymize-data.ipynb` to create the shareable copies in `anonymized/`.
-3. `big-data-test.ipynb` for the large-file benchmarks (set `N_RECORDS` in its
+1. `notebooks/files/pandas-test.ipynb` / `notebooks/files/polars-test.ipynb` for a first look at the data.
+2. `notebooks/files/anonymize-data.ipynb` to create the shareable copies in `anonymized/`.
+3. `notebooks/files/big-data-test.ipynb` for the large-file benchmarks (set `N_RECORDS` in its
    config cell first; the default takes a few minutes and a lot of disk).
 
 `polars-test.ipynb` reads `transactions.parquet` from the repo root, which is not
